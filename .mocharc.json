@@ -1,0 +1,13 @@
+{
+  "require": ["test/helpers/hooks.js"],
+  "timeout": 10000,
+  "reporter": "mochawesome",
+  "reporter-option": [
+    "reportDir=reports",
+    "reportFilename=relatorio-testes",
+    "reportTitle=API de Compras - Testes de Contrato (JSON Schema)",
+    "reportPageTitle=API de Compras - Testes",
+    "charts=true",
+    "quiet=false"
+  ]
+}

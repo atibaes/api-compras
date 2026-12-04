@@ -1,0 +1,23 @@
+{
+  "create": {
+    "valid": {
+      "items": [
+        { "productId": 2, "quantity": 1 },
+        { "productId": 4, "quantity": 2 }
+      ]
+    },
+    "emptyItems": {
+      "items": []
+    },
+    "nonExistentProduct": {
+      "items": [{ "productId": 9999, "quantity": 1 }]
+    },
+    "insufficientStock": {
+      "items": [{ "productId": 7, "quantity": 1000 }]
+    }
+  },
+  "ownedPurchaseId": 1,
+  "invalidId": "abc",
+  "nonExistentId": 9999,
+  "invalidToken": "token-invalido"
+}
