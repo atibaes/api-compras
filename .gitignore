@@ -1,4 +1,7 @@
 node_modules/
 logs/
-reports/
 .env
+
+# Relatórios gerados (não versionar)
+relatorios/
+reports/
