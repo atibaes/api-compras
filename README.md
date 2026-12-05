@@ -223,7 +223,7 @@ Select-String -Path logs\app.log -Pattern "<requestId>"
 
 ## Testes automatizados
 
-Testes de contrato da API: cada caso envia uma requisição e verifica o status code, o `Content-Type` JSON e se o corpo da resposta segue o JSON Schema documentado no Swagger (`src/docs/swagger.json`) para aquela operação e status. São os mesmos 23 casos do relatório manual em `relatorios/relatorio-json-schema.md`.
+Testes de contrato da API: cada caso envia uma requisição e verifica o status code, o `Content-Type` JSON e se o corpo da resposta segue o JSON Schema documentado no Swagger (`src/docs/swagger.json`) para aquela operação e status. São os mesmos 23 casos da verificação manual de JSON Schema.
 
 **Ferramentas:** Mocha (escrita e execução), Chai (asserções), Supertest (requisições), Ajv (validação de JSON Schema) e Mochawesome (relatório HTML).
 
@@ -299,4 +299,4 @@ Para que uma pipeline com falha **impeça o merge**, a branch `main` precisa de 
 
 - **Dados voláteis:** o banco é em memória. Ao reiniciar a API, cadastros e compras feitos durante a execução são perdidos e os dados de teste voltam ao estado inicial.
 - **Segurança:** as senhas são armazenadas com hash bcrypt e nunca são retornadas pela API. Em produção, defina um `JWT_SECRET` forte por variável de ambiente.
-- As pastas `logs/` e `reports/` e o arquivo `.env` estão no `.gitignore`.
+- As pastas `logs/`, `reports/` e `relatorios/` e o arquivo `.env` estão no `.gitignore`: relatórios são gerados localmente ou baixados como artifacts da pipeline.
