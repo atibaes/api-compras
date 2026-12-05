@@ -270,6 +270,22 @@ Observações:
 - O CT02 (`GET /health` → 503) aparece como **pendente**, porque não há como provocar essa resposta por requisição.
 - Os testes alteram o banco em memória: criam um usuário (CT03) e uma compra (CT13), baixando o estoque dos produtos 2 e 4. Reinicie a API para voltar aos dados de teste originais.
 
+## Pipeline (GitHub Actions)
+
+O workflow [`.github/workflows/testes.yml`](.github/workflows/testes.yml) roda os testes automatizados sempre que um **pull request para a `main`** é aberto ou atualizado. Também dá para rodar manualmente na aba **Actions** (botão *Run workflow*).
+
+Passo a passo:
+
+1. Clona o projeto
+2. Instala as dependências (`npm ci`)
+3. Inicia a API em segundo plano, com um `JWT_SECRET` aleatório gerado a cada execução
+4. Consulta `GET /health` a cada 1 segundo até a API responder `UP` (desiste após 60 segundos)
+5. Executa `npm test`
+
+Se algum teste falhar, a pipeline falha. O relatório do Mochawesome e o log da API ficam disponíveis como *artifacts* na página da execução.
+
+Para que uma pipeline com falha **impeça o merge**, a branch `main` precisa de uma regra de proteção exigindo o check **"Testes de contrato da API"** (em *Settings → Rules → Rulesets* ou *Settings → Branches*).
+
 ## URLs importantes
 
 | Recurso          | URL                                |

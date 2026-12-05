@@ -1,0 +1,92 @@
+name: Testes automatizados
+
+# Roda sempre que alguém abre ou atualiza um pull request com destino à main
+# (ou seja, quando há a intenção de fazer merge de volta para a main).
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Testes de contrato da API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # Variáveis que localmente ficam no .env (o .env não vai para o repositório).
+    # Os usuários de teste são os dados fictícios do seed, já publicados no README.
+    env:
+      PORT: 3000
+      BASE_URL: http://localhost:3000
+      JWT_EXPIRES_IN: 1h
+      LOG_LEVEL: info
+      TEST_USER_EMAIL: ana@teste.com
+      TEST_USER_PASSWORD: senha123
+
+    steps:
+      # 1) Clona o projeto
+      - name: 1) Clonar o projeto
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # 2) Instala as dependências
+      - name: 2) Instalar dependências
+        run: npm ci
+
+      # 3) Inicia a API em segundo plano (com um JWT_SECRET aleatório para esta execução)
+      - name: 3) Iniciar a API
+        run: |
+          JWT_SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::$JWT_SECRET"
+          JWT_SECRET="$JWT_SECRET" nohup npm start > api.log 2>&1 &
+          echo "API iniciada em segundo plano (PID $!)"
+
+      # 4) Confere a cada 1 segundo se a API está de pé consultando /health
+      - name: 4) Aguardar a API ficar saudável (/health)
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS "$BASE_URL/health" > health.json 2>/dev/null && grep -q '"status":"UP"' health.json; then
+              echo "API saudável após ${i}s:"
+              cat health.json
+              exit 0
+            fi
+            echo "Tentativa ${i}: API ainda não respondeu, aguardando 1s..."
+            sleep 1
+          done
+          echo "::error::A API não ficou saudável em 60 segundos."
+          cat api.log
+          exit 1
+
+      # 5) Executa os testes. Se algum falhar, o passo falha e a pipeline falha.
+      - name: 5) Executar os testes
+        run: npm test
+
+      - name: Publicar relatório Mochawesome
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-testes
+          path: reports/
+          if-no-files-found: ignore
+
+      - name: Publicar log da API
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: log-api
+          path: |
+            api.log
+            logs/
+          if-no-files-found: ignore
